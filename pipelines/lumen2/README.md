@@ -1,7 +1,29 @@
-# Lumen 2 · 生成链核验
+# Lumen 2 为什么能把一些弱信号排到前面？
 
-先看 [Lumen 1 的生成器](ref/src/prepare.py) 如何在固定 X-25 源码上引入 [lumen.cuh](ref/src/lumen.cuh)。再看 [GPU 生成器](src/generate.py) 和 [主机生成器](src/main.py) 怎样产生第二代检测器。Lumen 2 的输出沿用 Lumen-1 XML 标签，归档正式运行采用 `LM_CONFIG=6`，直接运行时默认配置为 1。
+一颗脉冲星每转一圈，可能只在很短的时间里照到地球。这样的窄脉冲在频谱里会分散到多个频率上。每个峰单看都很弱，但如果它们来自同一个脉冲，它们在每一圈里出现的时间就有规律。
 
-在仓库根目录运行 `python3 -B review/sources.py`，自动从唯一的 X-25 快照重建 6 个文件并核对哈希。需要查看展开后的实现时，执行 `python3 -B review/sources.py --stage scratch/lumen2`，指定目录必须尚不存在。进入生成的工作树后可对比 `ref/x25/src/fft25.cu`、`ref/work/fft25.cu` 及 `build/fast.cu`。所有旧版路径依赖都留在工作树中。
+X-25 把这些频率上的信号强度加起来。**Lumen 还检查这些信号能不能在同一时刻叠成一个脉冲。** 例如，两组信号在各个频率上可以一样强，但一组叠起来像一次短促的脉冲，另一组摊在整圈里。Lumen 可以给它们不同的分数。
 
-保留的 build.sh 与 tests/build.sh 是 GPU 构建参考，须在组装后的工作树内使用。需要 Linux、CUDA 11.8、sm_89、C++17、cuFFT 和 NVTX。没有将原主机配置、调度或自动停止任务的脚本纳入仓库。
+[这次测试](../../experiments/fft25/README.md)中，三套程序各交出 471 条候选供检查，Lumen 2 找回了 95 条人工弱信号，原版和 X-25 各找回 43 条。代价是搜索变慢了。在另一次完整搜索中，Lumen 2 用了 139.01 秒，X-25 用了 82.53 秒。
+
+## 程序怎样给信号打分？
+
+程序先试不同的轨道，再[快速检查哪些频率值得细看](src/scan.cuh)。对入选的频率，它会在附近试更细的频率，最多取 16 个谐波，检查脉冲在一圈中可能出现的 32 个位置和三种脉冲形状。它也保留一种只看能量的打分方式，给形状复杂的脉冲留机会。具体计算见 [phase.cuh](src/phase.cuh)。
+
+这里的分数用来排先后。Lumen 2 得到 6.5 分，不能读作检测到了一个 6.5 倍标准差的信号。快速检查也可能提前漏掉真信号，所以我们用加入了已知脉冲的数据测试整套程序。
+
+## Lumen 1 和 Lumen 2 有什么区别？
+
+[Lumen 1](ref/src/lumen.cuh) 定义了上面的检测方法。第二版主要减少重复计算。它让多个步骤[共用一份频谱](src/columns.cuh)，只对可能入选的频点[重新计算精确功率](src/recover.cuh)，并在合并候选时[按频率查找](src/terminal.inc)。如果你在结果 XML 里读到 `Lumen-1`，那是保留下来的旧标签。核对程序版本请看[可执行文件的校验值](source.json)。这次实测用的是 `LM_CONFIG=6`，直接运行的默认值是 1。
+
+## 在哪里看完整源码？
+
+Lumen 的构建脚本从 X-25 生成第一版，再生成第二版。要同时看到这三个版本，在仓库根目录用下面的命令生成一个新目录。只检查文件是否与实测版本一致时，可以省略 `--stage scratch/lumen2`。
+
+```sh
+python3 -B review/sources.py --stage scratch/lumen2
+```
+
+进入 `scratch/lumen2/` 后，依次打开 `ref/x25/src/fft25.cu`、`ref/work/fft25.cu` 和 `build/fast.cu`，就能对照三个版本的 GPU 代码。想检查改动如何生成，可读[第一版脚本](ref/src/prepare.py)、[第二版 GPU 脚本](src/generate.py)和 [CPU 脚本](src/main.py)。
+
+上面的命令只生成并核对 6 个源文件。编译 GPU 程序需要在新目录中执行 [build.sh](build.sh)，还需要 Linux、CUDA 11.8、支持 `sm_89` 的 GPU、C++17、cuFFT 和 NVTX。

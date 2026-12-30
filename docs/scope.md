@@ -1,22 +1,30 @@
-# 版本边界与来源
+# 仓库里有哪些材料？能用它们检查什么？
 
-| 材料 | 本仓库的处理 | 原因 |
+只下载 GitHub 仓库，就可以回答三个问题。X-25 和原版交出的候选是否相同？让人看同样多的候选，Lumen 2 能多找回多少条人工信号？Veil 3 挑出的第一名能否通过事先定好的检验？如果想从望远镜的原始采样开始重新搜索，还需要观测文件和 GPU。
+
+## 手头的文件够做哪一步？
+
+| 手头有什么 | 可以检查什么 | 在仓库根目录运行 |
 |---|---|---|
-| [Peasoup](../baselines/peasoup/source.json) | [ewanbarr/peasoup 固定提交](https://github.com/ewanbarr/peasoup/tree/e37cd9e32c56cd590cfcdf36d126164c393d906c) 的默认构建子集 | 从实测机只读 Git 对象导出，直接保留默认构建的三个翻译单元、include、Makefile、Makefile.inc 和 LICENSE。三个关键文件与实测记录的哈希一致 |
-| [原版 dedisp](../baselines/peasoup/deps/dedisp/src/dedisp.cu) | [vishnubk/dedisp 固定提交](https://github.com/vishnubk/dedisp/tree/25737499ba765dd2f48cd78c7ecf7301b440ee45) 的源码、接口和构建文件 | 原版工作树的动态库与实测加载库哈希一致。排除 SVN 元数据和临时备份 |
-| [Peasoup-X-25](../baselines/peasoup-x25/source.json) | 实测三方包的 ref/x25，另一份 px160/Peasoup-X-25 逐文件对照。以文件哈希锁定 | 本地交付树没有足够证据指定独立上游提交。保留 src、include、deps/stream、构建脚本和测试源码。测试内 X-11 是对照夹具 |
-| [Lumen 2](../pipelines/lumen2/source.json) | 保留生成器、检测器、编译与测试源文件 | 依赖 X-25。中间的 Lumen 1 文件可重建，无须重复提交源码树或目标文件 |
-| [Veil 3](../pipelines/veil3/source.json) | 保留本次用到的 v3 和共享源码、发现日元数据、25 项锁定文件与轻量证据 | 运行不需要安装 Peasoup 或 X-25。K=1 是 Veil 3 内部消融实验 |
-| 旧 FFT25、X-00 至 X-24、Orion 与探索性版本 | 暂不设独立实现目录 | 早期单卡 284.47 秒对应 X-00。不能代替双卡 X-25，机器上的其他旧源码也不能冒充原版 |
-| 多卡 ordered、ordered_retry、分片调度 | 另有调度与主机归并逻辑，本次不收录 | 若要评审大规模搜索，单建实验，记录主机补丁、重试策略、分块范围与覆盖证据 |
-| 私有云盘、原始观测、凭据、机器作业脚本、历次压缩包 | 排除 | 只登记需要的输入摘要。没有纳入留出观测、其验证结果或远端作业控制 |
+| GitHub 仓库与 [Python 依赖](../requirements.txt) | 从源码生成 Lumen 2，比较候选表，重算已知源和弱信号的命中数，重做 Veil 3 的统计检验 | `python3 -B review/check.py` |
+| 另有两份原始压缩包 | 在上面几项之外，逐条核对三份原始 XML，并检查 Veil 3 各接收频率上的信号和随机试验结果 | `python3 -B review/check.py --archives /path/to/archives` |
+| 另有原始观测和匹配的 GPU 环境 | 重新运行搜索、测量耗时、比较 GPU 中间结果 | 参考 [X-25 运行说明](../baselines/peasoup-x25/README.md)和 [Veil 3 运行说明](../pipelines/veil3/README.md) |
 
-## 确认版本的方法
+第二行需要把 `Peasoup-Lumen-2.zip` 和 `Lumen-Orbit-Veil-3.zip` 放进同一个目录。程序按[文件校验值](artifacts.json)检查两份压缩包，再读取指定的文件。仓库没有附带压缩包、望远镜原始观测、私人云盘链接、机器登录配置或控制服务器作业的脚本。项目报告的 GPU 耗时来自原实验记录，用 CPU 复算不会产生新的计时。
 
-原版实测可执行文件的 SHA-256 以 `be177ad8` 开头，X-25 为 `4059384f`，Lumen 2 为 `ce1c0977`。原版库为 `f72bbddd`，X-25 与 Lumen 2 的配套库均为 `9b260c80`。精确值在各自的 source.json。两个目录的 Git tree 记录指向上游完整提交，仓库只提取必要子集。版本名、XML 内部历史标记和本地目录名都不能单独证明身份。
+## 当时运行的是哪个版本？
 
-两套基础库按原目录保留，X-25 与 Lumen 的构建脚本去掉特定主机的配置加载行。Veil 3 的 common.py 将主机绝对路径改成 LUMEN_DATA_ROOT 环境变量，bench/env.sh 使用当前 Python 环境。source.json 登记对应原文件哈希。已核验这些改动不在 Veil 原锁定文件内。仅做过 CPU 复算及 Lumen 源文件重建，本仓库没有重新编译或计时 GPU 实现。上游源内的版权和许可声明、[Peasoup LICENSE](../baselines/peasoup/LICENSE) 与 [X-25 LICENSE](../baselines/peasoup-x25/LICENSE) 均保留。仓库未对全部代码或科研数据统一另授许可。
+| 程序 | 来源和保留的内容 |
+|---|---|
+| [Peasoup](../baselines/peasoup/source.json) | 取自 [ewanbarr/peasoup 的 e37cd9e](https://github.com/ewanbarr/peasoup/tree/e37cd9e32c56cd590cfcdf36d126164c393d906c)。保留默认构建用的三个源文件、头文件、构建文件和许可。去色散库取自 [vishnubk/dedisp 的 2573749](https://github.com/vishnubk/dedisp/tree/25737499ba765dd2f48cd78c7ecf7301b440ee45) |
+| [Peasoup-X-25](../baselines/peasoup-x25/source.json) | 取自原实验压缩包里的 `ref/x25`，并与另一份保存的源码逐文件比较过。没有可确认的独立上游提交号。保留了配套的去色散库和 GPU 测试代码 |
+| [Lumen 2](../pipelines/lumen2/source.json) | 从本仓库的 X-25 源码生成。保留生成脚本、检测算法和测试代码。XML 里仍沿用旧标签 `Lumen-1`，本次运行配置为 `LM_CONFIG=6` |
+| [Veil 3](../pipelines/veil3/source.json) | 使用自己的双夜搜索代码。保存了观测信息、候选表、分段信号，以及复查前确定的 25 个文件的校验值。这里的 `K=1` 指每晚只留一条轨道的设置 |
 
-## 证据分级
+如果需要确认两次运行用的是不是同一个程序，可以比较各目录 `source.json` 里记录的 SHA-256。它给文件内容生成一串校验值，哪怕只改一个字节也能查出来。[实验记录](../experiments/fft25/manifest.json)里保存了对应的程序校验值。请注意，早期单卡实验的 284.47 秒属于 X-00。本次 X-25 的 82.53 秒来自双卡实验。
 
-普通副本能从三方的 19 字段候选 CSV 重算匹配，从注入排名重算统计，从双夜搜索区间记录重算相干性，并从两份分段复振幅重算候选和对照的反号比例。增强模式需要同一目录中的 `Peasoup-Lumen-2.zip` 和 `Lumen-Orbit-Veil-3.zip`，仅读取指纹相符的指定成员。它增加三份原 XML 的逐字段核对，以及四份逐频道数组和反号分布数组的核验。两级均不重放原始望远镜采样。清单可检查对象的一致性，不能证明采集时间或替代第三方独立观测。
+## 为了在其他电脑上使用，改了哪些文件？
+
+X-25 和 Lumen 2 的构建脚本不再自动读取原服务器配置。Veil 3 用环境变量 `LUMEN_DATA_ROOT` 指定数据目录，并使用当前 Python 环境。这两处 Veil 3 改动都在实验前固定的 25 个文件之外。[实验协议](../experiments/veil3/results/veil3/protocol.md)和[运行脚本使用的副本](../pipelines/veil3/bench/veil3_protocol.md)保留了原文，便于逐字节核对。[实验说明](../experiments/veil3/README.md)用实际候选解释了协议中的检验规则。
+
+[SHA256SUMS](SHA256SUMS) 记录了仓库中除清单自身以外的文件校验值。它能帮你发现文件变化，不能证明观测时间或天体身份。源码保留了原有版权声明，许可条款见 [Peasoup LICENSE](../baselines/peasoup/LICENSE) 和 [X-25 LICENSE](../baselines/peasoup-x25/LICENSE)。仓库没有给所有代码和观测数据另行指定统一许可。

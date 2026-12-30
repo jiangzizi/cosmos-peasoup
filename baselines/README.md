@@ -1,5 +1,12 @@
-# 基线快照
+# 为什么这里有两份 Peasoup？
 
-原版默认构建用 [Makefile](peasoup/Makefile) 与 [Makefile.inc](peasoup/Makefile.inc)，使用 [原版 dedisp](peasoup/deps/dedisp/) 的接口和库。X-25 的 [build.sh](peasoup-x25/build.sh) 另建自身的 [stream](peasoup-x25/deps/stream/) 版本。两个程序用各自的运行库，Lumen 2 与 X-25 共用库。二进制哈希与来源分别见 [原版](peasoup/source.json) 和 [X-25](peasoup-x25/source.json)。
+我们想知道，在搜索同一批轨道、使用同一个检测标准的情况下，能把 Peasoup 加速多少。为此保留了两次实测各自用到的源码。两个目录的文件布局基本相同，便于把同一个函数放在一起读。
 
-两份树各自保留默认构建所需的实现与头文件，便于[逐文件核查](../docs/delta.md)。X-25 构建脚本保留编译、插桩与对照代码，移除机器配置的自动加载。历史单机运行脚本、扩展网格、大型测试 XML 和设备调度不随仓库分发。本次三方实验的轨道表和 DM 表各保留一份，位于 [experiments/fft25/inputs](../experiments/fft25/inputs/)。
+| 目录 | 里面有什么 | 从哪里开始读 |
+|---|---|---|
+| [peasoup](peasoup/) | 原版 Peasoup 默认构建需要的源码、头文件和去色散库 | [逐条轨道搜索的循环](peasoup/src/pipeline_multi.cu#L397-L430) |
+| [peasoup-x25](peasoup-x25/) | 在原版基础上做过多轮加速的版本，以及检查计算结果的测试程序 | [X-25 怎样把搜索从 858 秒缩短到 83 秒](peasoup-x25/README.md) |
+
+**比较速度时，要分别运行这两份程序。** 即使关掉 X-25 的专用 FFT，它仍会使用改过的找峰和候选合并代码。两版还各自带了一套 `libdedisp`。这个库负责把不同接收频率上先后到达的脉冲对齐。构建原版时看 [Makefile.inc](peasoup/Makefile.inc) 里的 `DEDISP_DIR`，X-25 的 [build.sh](peasoup-x25/build.sh) 会编译本目录的 [stream 库](peasoup-x25/deps/stream/)。
+
+[实验目录](../experiments/fft25/README.md)保存了两版共用的轨道表、色散参数表和各自的候选名单。[版本说明](../docs/scope.md)记录了源码出处、当时运行的程序和库，以及仓库没有收录的文件。
