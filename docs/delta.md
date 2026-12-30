@@ -1,40 +1,62 @@
-# 想看 X-25 改了哪几行，应该打开哪个文件？
+# Peasoup-X-25 源码对照
 
-如果想先了解为什么会快十倍，可以从 [X-25 的说明](../baselines/peasoup-x25/README.md)开始。直接读代码时，建议先把[原版的轨道循环](../baselines/peasoup/src/pipeline_multi.cu#L397-L430)和 [X-25 的同一段](../baselines/peasoup-x25/src/pipeline_multi.cu#L618-L692)放在一起看。原版在循环里逐条调用搜索函数。X-25 先尝试把整张轨道表交给 `search25`。顺着这个函数就能看到最主要的改动。
+Peasoup-X-25 沿用 Peasoup 的输入格式和候选输出接口，在圆轨道搜索中增加了 [`search25`](../baselines/peasoup-x25/include/api25.hpp)。原版按模板依次执行重采样、FFT、谐波求和和峰值检测，X-25 将同一 DM 下的轨道模板交给 GPU 分批处理。
 
-## 从读入数据到输出候选
+两版的 `src/` 和 `include/` 共有 56 个同路径文件内容一致，11 个文件有改动，X-25 新增 2 个文件。下文比较的是[实测版本](scope.md)之间的累计改动，去色散库单独列出。
 
-两版在 `src/` 和 `include/` 里有 56 个同名文件内容完全相同。下表列出其余 11 个改过的文件和 2 个新增文件，最后一行另列配套的去色散库。这些变化来自多轮开发。
+## 搜索流程
 
-| 想查的问题 | Peasoup | X-25 |
+建议先对照[原版轨道循环](../baselines/peasoup/src/pipeline_multi.cu#L397-L430)和 [X-25 的调用入口](../baselines/peasoup-x25/src/pipeline_multi.cu#L618-L692)，再从 `search25` 进入 CUDA 实现。
+
+```text
+pipeline_multi.cu
+├── search25                 按工作区容量划分轨道模板
+│   └── bank_search25        处理单个模板块，原始峰超限时拆分重算
+│       └── fft25::run       校验参数、分组、执行 CUDA Graph、恢复模板编号
+├── PeakFinder::unpack25     按模板和谐波层读取原始峰，合并相邻频点
+└── HarmonicDistiller        在单条轨道内合并谐波候选
+```
+
+[`Trial25`](../baselines/peasoup-x25/include/api25.hpp) 描述轨道角速度、投影半长轴和相位。`Ranges25` 给出各谐波层的频点范围及检测阈值。`search25` 返回的 `Peak25` 记录包含模板编号、谐波层、频点和分数。若专用实现返回 `false`，调用方将使用通用流程重新计算该 DM。
+
+## 专用 CUDA 算子
+
+| 阶段 | 实现 | 主要改动 |
 |---|---|---|
-| 什么条件下会启用专用 FFT？不满足条件时怎么办？ | [原版](../baselines/peasoup/src/pipeline_multi.cu) | [pipeline_multi.cu](../baselines/peasoup-x25/src/pipeline_multi.cu) |
-| 主程序怎样把一组轨道交给 GPU，又怎样取回峰的位置和分数？ | 无此文件 | [api25.hpp](../baselines/peasoup-x25/include/api25.hpp) |
-| FFT 在读数据时怎样校正脉冲时间？哪些频点要重新计算？ | 无此文件 | [fft25.cu](../baselines/peasoup-x25/src/fft25.cu) |
-| FFT 如何重复使用显存，如何安排不同计算的执行顺序？ | [原版](../baselines/peasoup/include/transforms/ffter.hpp) | [ffter.hpp](../baselines/peasoup-x25/include/transforms/ffter.hpp) |
-| 怎样直接在 GPU 上处理各频率通道的到达时间差？ | [原版](../baselines/peasoup/include/transforms/dedisperser.hpp) | [dedisperser.hpp](../baselines/peasoup-x25/include/transforms/dedisperser.hpp) |
-| 怎样减弱频谱里缓慢变化的背景噪声？ | [原版](../baselines/peasoup/include/transforms/dereddener.hpp) | [dereddener.hpp](../baselines/peasoup-x25/include/transforms/dereddener.hpp) |
-| 如何估计两个频点之间的信号强度，并按噪声大小调整数值？ | [原版](../baselines/peasoup/include/transforms/spectrumformer.hpp) | [spectrumformer.hpp](../baselines/peasoup-x25/include/transforms/spectrumformer.hpp) |
-| GPU 怎样把输入转成采样值，再从频谱中找峰？ | [原版](../baselines/peasoup/src/kernels.cu) | [kernels.cu](../baselines/peasoup-x25/src/kernels.cu) |
-| 各层谐波分别检查哪一段频率？ | [原版](../baselines/peasoup/include/kernels/kernels.h) | [kernels.h](../baselines/peasoup-x25/include/kernels/kernels.h) |
-| 程序如何把 GPU 返回的频点合成候选？峰太多时怎么办？ | [原版](../baselines/peasoup/include/transforms/peakfinder.hpp) | [peakfinder.hpp](../baselines/peasoup-x25/include/transforms/peakfinder.hpp) |
-| 怎样按频率快速找到可能重复的候选，并保留关联顺序？ | [原版](../baselines/peasoup/include/transforms/distiller.hpp) | [distiller.hpp](../baselines/peasoup-x25/include/transforms/distiller.hpp) |
-| 哪些地方需要等 GPU 完成计算？怎样检查运行错误？ | [原版](../baselines/peasoup/include/utils/exceptions.hpp) | [exceptions.hpp](../baselines/peasoup-x25/include/utils/exceptions.hpp) |
-| 怎样减少写出 XML 时反复复制字符串的开销？ | [原版](../baselines/peasoup/include/utils/xml_util.hpp) | [xml_util.hpp](../baselines/peasoup-x25/include/utils/xml_util.hpp) |
-| 去色散库在哪些情况下可以重复使用上一批的临时显存？ | [原版](../baselines/peasoup/deps/dedisp/src/dedisp.cu) | [dedisp.cu](../baselines/peasoup-x25/deps/stream/src/dedisp.cu) |
+| 模板调度 | [search25 和 bank_search25](../baselines/peasoup-x25/src/fft25.cu#L3327-L3389) | 每块最多处理 20,000 条轨道，分块后保留全局模板编号 |
+| 重采样 | [延迟编码](../baselines/peasoup-x25/src/fft25.cu#L320-L375) · [FFT 输入](../baselines/peasoup-x25/src/fft25.cu#L515-L581) | 将采样地址计算并入 FFT，减少中间数组读写 |
+| 功率计算 | [中间结果编码](../baselines/peasoup-x25/src/fft25.cu#L582-L635) · [上界判定](../baselines/peasoup-x25/src/fft25.cu#L1180-L1216) | 分开保存高低位，使用保守上界筛选频点 |
+| 谐波求和 | [频点筛选](../baselines/peasoup-x25/src/fft25.cu#L3210-L3266) · [最终评分](../baselines/peasoup-x25/src/fft25.cu#L2914-L2955) | 合并同一模板内重复的频谱列请求，恢复 FP32 输入后按参考顺序累加 |
+| 结果输出 | [峰值排序](../baselines/peasoup-x25/src/fft25.cu#L3299-L3324) | 恢复轨道顺序，按谐波层和频点排序后交给主程序 |
 
-## 怎样在自己的电脑上逐行比较？
+## 通用搜索流程
 
-在仓库根目录运行下面的命令。前两条列出每个文件改了多少行，去掉 `--stat` 就能看具体代码。第三条直接显示去色散库的改动。这里 Git 返回 1 表示找到了差异。
+下表按处理阶段列出两版中路径相同、内容有改动的文件。专用 FFT 只在满足[运行条件](../baselines/peasoup-x25/README.md#支持范围)时启用。其余实现还包含面向其他 FFT 长度和输入格式的优化。
 
-```sh
+| 文件 | Peasoup | X-25 | 改动 |
+|---|---|---|---|
+| `pipeline_multi.cu` | [原版](../baselines/peasoup/src/pipeline_multi.cu) | [X-25](../baselines/peasoup-x25/src/pipeline_multi.cu) | 输入分段、工作区复用、专用 FFT 调度及回退 |
+| `dedisperser.hpp` | [原版](../baselines/peasoup/include/transforms/dedisperser.hpp) | [X-25](../baselines/peasoup-x25/include/transforms/dedisperser.hpp) | 支持直接读写 GPU 上的去色散数据 |
+| `dereddener.hpp` | [原版](../baselines/peasoup/include/transforms/dereddener.hpp) | [X-25](../baselines/peasoup-x25/include/transforms/dereddener.hpp) | 针对特定频谱长度优化红噪声白化 |
+| `ffter.hpp` | [原版](../baselines/peasoup/include/transforms/ffter.hpp) | [X-25](../baselines/peasoup-x25/include/transforms/ffter.hpp) | 管理 FFT 工作区、CUDA 流和计算图 |
+| `spectrumformer.hpp` | [原版](../baselines/peasoup/include/transforms/spectrumformer.hpp) | [X-25](../baselines/peasoup-x25/include/transforms/spectrumformer.hpp) | 融合频点间插值与归一化 |
+| `kernels.h` | [原版](../baselines/peasoup/include/kernels/kernels.h) | [X-25](../baselines/peasoup-x25/include/kernels/kernels.h) | 增加算子接口和各谐波层的频率范围 |
+| `kernels.cu` | [原版](../baselines/peasoup/src/kernels.cu) | [X-25](../baselines/peasoup-x25/src/kernels.cu) | 优化输入解码、功率计算和峰值检测 |
+| `peakfinder.hpp` | [原版](../baselines/peasoup/include/transforms/peakfinder.hpp) | [X-25](../baselines/peasoup-x25/include/transforms/peakfinder.hpp) | 批量读取原始峰，支持稀疏输出和超限重算 |
+| `distiller.hpp` | [原版](../baselines/peasoup/include/transforms/distiller.hpp) | [X-25](../baselines/peasoup-x25/include/transforms/distiller.hpp) | 使用频率索引加速跨 DM 候选合并 |
+| `exceptions.hpp` | [原版](../baselines/peasoup/include/utils/exceptions.hpp) | [X-25](../baselines/peasoup-x25/include/utils/exceptions.hpp) | 调整 CUDA 同步和错误检查时机 |
+| `xml_util.hpp` | [原版](../baselines/peasoup/include/utils/xml_util.hpp) | [X-25](../baselines/peasoup-x25/include/utils/xml_util.hpp) | 写入同一输出流，减少 XML 字符串复制 |
+
+两套程序分别使用[原版 dedisp](../baselines/peasoup/deps/dedisp/src/dedisp.cu) 和 [X-25 的 stream 库](../baselines/peasoup-x25/deps/stream/src/dedisp.cu)。后者调整了流同步方式，在同一线程和设备上复用去色散临时缓冲区。
+
+## 本地对照
+
+在仓库根目录执行以下命令。前两条命令显示各文件的改动规模，去掉 `--stat` 可查看逐行差异。`git diff --no-index` 发现差异时返回 1。
+
+```bash
 git diff --no-index --stat baselines/peasoup/src baselines/peasoup-x25/src
 git diff --no-index --stat baselines/peasoup/include baselines/peasoup-x25/include
 git diff --no-index baselines/peasoup/deps/dedisp/src/dedisp.cu baselines/peasoup-x25/deps/stream/src/dedisp.cu
 ```
 
-## 如果怀疑漏掉了一个峰
-
-先看[筛选测试](../baselines/peasoup-x25/tests/check_screen.cu)，它检查分数上界的换算和谐波频点的位置。再看 [cuFFT 对照程序](../baselines/peasoup-x25/tests/ref25.cu)，它单独计算每个频点的参考值。最后看[原始峰比较程序](../baselines/peasoup-x25/tests/compare_native.cpp)，检查合并相邻峰之前，两套计算交出的记录是否逐字节相同。
-
-这些程序都需要 GPU。用 CPU 运行 `python3 -B review/fft25.py` 可以比较最终导出的 1,000 条候选，但看不到在此前被排除的峰。
+算子级测试见 [X-25 正确性验证](../baselines/peasoup-x25/README.md#正确性验证)。最终输出的字段比较、排名变化和已知源召回率见 [FFT25 基准测试](../experiments/fft25/README.md)。

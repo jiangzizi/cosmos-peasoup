@@ -1,27 +1,69 @@
-# Veil 3 怎样用两晚观测找同一颗脉冲星？
+# Lumen Orbit Veil 3
 
-如果脉冲星绕伴星运动，一晚里有些时段的脉冲可能很清楚，另一些时段却几乎看不见。把整晚的数据都加起来，额外的噪声反而可能盖住信号。Veil 3 会比较两种情况，一种用整晚的数据，另一种只用预计能看清脉冲的时段。然后，程序再看同一条轨道能不能解释相隔八天的两晚观测。
+**Lumen Orbit Veil 3** 是面向多次观测的双星脉冲星搜索程序。对于仅在部分时段可见的信号，单次观测中得分最高的轨道可能无法解释其他观测。Veil 3 为同一频率保留多组轨道参数，先跨观测配对，再联合拟合自转频率和轨道参数。
 
-这套程序可以单独运行，不需要先拿到 Peasoup 或 Lumen 2 导出的候选表。[实验结果](../../experiments/veil3/README.md)说明了它在哪些情况下能找回已知脉冲星，以及这次为什么没有确认新星。
+Veil 3 独立处理观测数据，无需先运行 Peasoup 或 Lumen 2。当前实现用于[双夜搜索实验](../../experiments/veil3/README.md)，固定了输入文件、波束权重和观测时间。迁移到新数据时需要同步更新这些配置。
 
-## 一条候选是怎样选出来的？
+## 搜索流程
 
-**先留出一部分数据，等最后检查。** 程序使用[七份观测](../../experiments/veil3/input/observations.json)。4 月 13 日和 21 日各有波束 00037、00044 和 00027，21 日还用到了 00012。可以把波束理解为望远镜同时接收的几个相邻视野。程序把它们按不同权重相加，分别查看 VLA34 和 VLA40 方向。每晚分成 76 段，每四段里的第三段留到最后再看。具体划分见 [arc_base.py](src/arc_base.py)。
+| 阶段 | 实现 | 功能 |
+|---|---|---|
+| 数据预处理 | [v3_cache.py](src/v3_cache.py) · [arc_base.py](src/arc_base.py) | 按通道归一化并去色散，按目标方向合并波束，划分拟合和复核时段 |
+| 轨道搜索 | [v3_base.py](src/v3_base.py) · [v3_paths.cu](src/v3_paths.cu) | 分组保留候选轨道，比较整段与部分时段的得分，跨观测匹配轨道 |
+| 联合拟合 | [v3_fit.py](src/v3_fit.py) · [v3_polish.py](src/v3_polish.py) | 搜索两次观测间可能的轨道周数，最多使用 8 个谐波细化轨道模型 |
+| 候选筛选 | [v3_pool.py](src/v3_pool.py) · [v3_lock.py](src/v3_lock.py) | 合并不同搜索方法的输出，检查色散、子带响应及已知源混叠，固定候选参数 |
+| 统计检验 | [v3_confirm.py](src/v3_confirm.py) · [v3_test.py](src/v3_test.py) | 按固定参数提取留出时段的信号，计算单条候选及整批候选的检验结果 |
 
-**让不同轨道都有机会进入第二轮。** 对于每一组自转频率和色散量，程序按 [61 种轨道角速度和 3 档运动速度](src/v3_base.py)把轨道分成 183 组。每晚都从每组挑出得分最高的一条轨道。这样，即使很多高分都来自非常相似的轨道，其他类型的轨道仍然有机会留下。代码里的 `K=183` 就是这个意思。作为比较，`K=1` 每晚只留总分第一的轨道。
+### 轨道保留策略
 
-**再问两晚的信号能否对齐。** [GPU 代码](src/v3_paths.cu)先把两晚频率和轨道参数相近的结果配成对。[轨道拟合程序](src/v3_fit.py)会尝试在八天里绕伴星多转或少转几圈，看哪种解释能同时对上两晚的脉冲时间。随后再用[更多谐波](src/v3_polish.py)调整自转频率和轨道参数。
+`K` 表示每晚在每组自转频率和 DM 下保留的轨道数量。`K=1` 只保留得分最高的轨道，作为对照。`K=183` 按 61 个轨道角速度和 3 档速度分组，每组保留一条轨道。分组可以避免得分相近的同类轨道占据全部名额。
 
-**最后确定要检查的名单。** 每个方向各选 48 条，其中 20 条来自多轨道搜索，20 条来自[谐波搜索](src/v3_harm.py)，8 条来自单轨道搜索。[选取程序](src/v3_lock.py)会排除已知信号的重复响应，检查不同接收频率上的信号是否一致，并记录最终使用的参数。到了这一步才查看两晚各自留出的 19 段。[复查程序](src/v3_confirm.py)按这些参数提取信号，[统计程序](src/v3_test.py)计算从 96 条里挑出一个高分有多容易。
+两晚配对时，GPU 同时检查自转频率、轨道角速度和速度分组的差异。通过配对的轨道再进入联合拟合。评分会降低只在一晚有明显响应的候选的排名。具体分组和配对规则见[实验协议说明](../../docs/veil3-protocol.md)。
 
-## 读代码时如何对照中间结果？
+## 快速开始
 
-在仓库根目录执行下面的命令。它会在一个新目录里把源码、输入说明和历史结果放到一起，并用 CPU 检查结果。
+### 离线验证
 
-```sh
+在仓库根目录安装 [Python 依赖](../../requirements.txt)，执行以下命令即可在 CPU 上重算双夜实验结果。指定 `--stage` 后，脚本会将源码、观测信息和历史结果保存在新目录中，便于逐步检查。省略此参数时使用临时目录。
+
+```bash
 python3 -B review/veil3.py --stage scratch/veil3
 ```
 
-进入 `scratch/veil3/results/veil3/`，可以在 `selection.csv` 里查某条记录为什么入选，在 `locked.csv` 里看复查前选定的参数，再到 `tested.csv` 里看两晚各自的得分。三个文件用同一个 `id` 标识候选，可以从 `H34_183_1087` 开始。
+在 `scratch/veil3/results/veil3/` 下，可以通过 `id` 关联三个阶段的输出。`selection.csv` 包含筛选得分和排除原因，`locked.csv` 记录复核前固定的参数，`tested.csv` 给出两晚的得分与检验结果。各列的含义及实测结果见[双夜实验报告](../../experiments/veil3/README.md)。
 
-从望远镜原始数据重新搜索需要另备七份观测、CUDA 和 PyTorch。[运行脚本](bench/veil3_replay.sh)列出了完整顺序，[common.py](src/common.py)规定了文件放在哪里。脚本要求新目录里还没有 `results/veil3/`，因此不能在刚才生成的历史结果目录里直接运行。[实验协议原文](bench/veil3_protocol.md)会在运行时复制到结果目录，供以后检查选取规则是否改变。
+### GPU 搜索
+
+完整搜索依赖 Linux、CUDA 11.8、支持 `sm_89` 的 GPU、NumPy、支持 CUDA 的 PyTorch 和原始观测文件。[运行脚本](bench/veil3_replay.sh)使用单张 GPU 顺序执行所有阶段，程序会先核对[观测清单](../../experiments/veil3/input/observations.json)中的文件名、文件大小和校验值。
+
+从仓库根目录准备独立的运行目录。下列命令复制本轮搜索依赖的配置和历史结果，排除本轮已有的输出，避免覆盖归档。
+
+```bash
+set -e
+mkdir -p scratch
+mkdir scratch/veil3-run
+cp -R pipelines/veil3/src pipelines/veil3/bench experiments/veil3/input scratch/veil3-run/
+mkdir scratch/veil3-run/results
+cp -R experiments/veil3/results/{13,21,arc,veil} scratch/veil3-run/results/
+cp experiments/veil3/results/*.cache.json scratch/veil3-run/results/
+cd scratch/veil3-run
+```
+
+设置 `LUMEN_DATA_ROOT` 后，按下表放置七份原始观测。文件路径由 [common.py](src/common.py) 解析，`input/` 相对于本次运行目录。
+
+| 波束 | 观测日期（2025 年） | 数据目录 |
+|---|---|---|
+| 00037 | 4 月 13 日、21 日 | `input/` |
+| 00044 | 4 月 13 日、21 日 | `$LUMEN_DATA_ROOT/runs/core37x44/` |
+| 00027 | 4 月 13 日、21 日 | `$LUMEN_DATA_ROOT/datasets/Table6_Sheet2_nearest_beams_20261210/` |
+| 00012 | 4 月 21 日 | `$LUMEN_DATA_ROOT/datasets/peasoup/0012/` |
+
+将 `ORBIT_CACHE` 指向尚未创建的缓存目录。脚本会在该目录中保存去色散后的时间序列，并将搜索结果写入 `results/veil3/`。
+
+```bash
+export LUMEN_DATA_ROOT=/path/to/data
+export ORBIT_CACHE="$PWD/cache"
+CUDA_VISIBLE_DEVICES=0 bash bench/veil3_replay.sh
+```
+
+[离线验证程序](src/v3_verify.py)使用原实验的文件校验值。重新执行搜索会生成新的候选记录和时间戳，请将新结果与原实验分开保存。
