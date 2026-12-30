@@ -4,7 +4,7 @@
 
 | 想核验什么 | 从哪里看 | 证据与边界 |
 |---|---|---|
-| Peasoup 到 X-25 改了什么 | [源码差异索引](docs/delta.md) | 逐文件对照主流程、CUDA 内核、头文件、去色散库 |
+| Peasoup 到 X-25 改了什么 | [加速原理与实测](baselines/peasoup-x25/README.md) · [源码差异索引](docs/delta.md) | 逐文件对照主流程、CUDA 内核、头文件、去色散库 |
 | X-25 与 Lumen 2 怎样关联 | [生成链](pipelines/lumen2/README.md) | 从 X-25 生成两个阶段的六个文件，比对历史 SHA-256 |
 | 三路结果是否可比 | [FFT25 说明](experiments/fft25/README.md) | 逐条重评 00012 候选，重算等预算弱注入召回。计时沿用历史记录 |
 | 多保留轨道是否有用 | [Veil 3 核验范围](experiments/veil3/README.md) | 两个已知频段和两个方向的四项局部回收，与全频筛查分开 |
