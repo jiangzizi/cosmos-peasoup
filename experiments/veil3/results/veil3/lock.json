@@ -1,0 +1,32 @@
+{
+  "utc": "2026-12-30T02:45:39.054252+00:00",
+  "n": 96,
+  "controls": 8,
+  "hashes": {
+    "results/veil3/pool.csv": "a80b6e537506626ced45bdc4cb51195a40d60c68fdd54256a2e4787f84efe3b8",
+    "results/veil3/controls.csv": "093402fd318599c32410502e192d5c393ff6c2f9cf9ac4a9db9533e09a15cd29",
+    "results/veil3/channels_train_13.csv": "026740165598cc07071fdf7c3569c820cdd1dfd3bc7be6d59d6d45f9b8f653e8",
+    "results/veil3/channels_train_21.csv": "1c908fd82eeb01a770f21e76a6f8d83f9f17ecc6c651bc16ad26692b4169c1b2",
+    "results/veil3/selection.csv": "48f467261fedfbd132cf503049b8fe6d4b814f1e510f88fc5167738acee112d3",
+    "results/veil3/locked.csv": "069bc1df18d657b9074b9970f0b27d37048b9470cb31a9ccbe88f8065a0bf859",
+    "results/veil3/protocol.md": "316028d78990b4c2f6a6275c2f5842c3ddc37863189199b2827b35aedd063f6c",
+    "results/veil3/alias.csv": "0441f0f7b84a1c6a06122098cc59424276cd7edad329dd36cdd49c593e3a8581",
+    "results/veil3/relations.csv": "264217c8d30f14dd59eca51fc865596c4f46b9d16cfebfaadfd997780d8ea1db",
+    "src/v3_base.py": "9f08de21a4edd804a12fec340aed28ca4834c02753b07acdddb532fd31c91981",
+    "src/arc_base.py": "217bcb58bab58e77c025ab11e6bad9305925be735a04be58c00781f615eb8947",
+    "src/v3_lock.py": "8858302580e8509fde8aaf08d976fda1e72e41aeb58771d5fb52de6ae04d15ea",
+    "src/v3_confirm.py": "f0cccc951077bd5e6d268aedb4168d028d72306e498496e1863d08cd4ef45c57",
+    "src/v3_channels.py": "f543e2792c59b2c01cc0b341255fcb9068afc1ff5d43870a66913d9947db20ca",
+    "src/v3_test.py": "61af02bf87121afcced52d5b4e768fe7253799e4ecf42e020b9a2232f995ed05",
+    "src/v3_paths.cu": "f4ce5c3a32d3b14f1949a445d38649cbb2fbd3a947771aa076a77835634de442",
+    "src/v3_scan.py": "e537791f08979e6816e154b12e07d5fffc4b78339635413896e00c19313bda6e",
+    "src/v3_fit.py": "e149f830e1e61d176d3c4e57d3c46855b1db266165c829ebeaba8418873db6e2",
+    "src/v3_fold.cu": "95ede7cc9aca6cce9d1d851e7c77d320024f488f18c7cdcfb1a1d89a45eb5c21",
+    "src/v3_hselect.py": "e920de04497e5d5c0dd3bd511db64430a8bbaec6766d344564859ab97a2b898e",
+    "src/v3_select.py": "25acab266f758c11ae3a11d102117217f224e847ab32bade1cc69b877c256cec",
+    "src/v3_harm.py": "1540bca2789c97897b719aba2f114804a2a56c4357a575b1098524dcc741fec5",
+    "src/v3_polish.py": "aa4204df687b48e922c6acbc2f6f15e1a9aecac2180550def9b8299d02971427",
+    "src/v3_pool.py": "4ceccd10d6d1a7f9af59520cfb5df62ec96f516fc772a9d0f225bff25c13cca8",
+    "src/v3_hfit.py": "09b35742f49249ec7fca545f9628fdc71f5193521f61a48fc17cf3897edfd158"
+  }
+}

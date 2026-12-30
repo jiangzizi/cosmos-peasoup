@@ -1,0 +1,49 @@
+{
+  "primary": {
+    "seed": 3700044,
+    "masks": 262144,
+    "n": 96,
+    "best_id": "H34_183_1087",
+    "stat": 2.519734503618112,
+    "ge": 47389,
+    "p": 0.18077468872070312,
+    "test_count_by_mode": {
+      "34": 26004,
+      "40": 222239
+    },
+    "quantiles": [
+      2.1222965320217804,
+      2.6985106111434867,
+      2.8828339250531876,
+      3.2486686180321995,
+      3.6884383775782825
+    ],
+    "control_names": [
+      "B34_1_ae_26",
+      "B34_1_aq_27",
+      "B34_183_ae_20",
+      "B34_183_aq_47",
+      "B40_1_ae_51",
+      "B40_1_aq_2",
+      "B40_183_ae_21",
+      "B40_183_aq_5"
+    ],
+    "source": "069bc1df18d657b9074b9970f0b27d37048b9470cb31a9ccbe88f8065a0bf859",
+    "randomization": "04f257b84b01e167b933ceabda9bd73d743a525a6076eec82d56d38a81e5ada1"
+  },
+  "science_rows": 96,
+  "distinct_models": 92,
+  "positive_both": 33,
+  "fits": 4583,
+  "train_dm_both": 96,
+  "test_dm_both": 0,
+  "n_strong_alias": 0,
+  "paired_not_day_winners": 6,
+  "median_spatial_overlap": {
+    "13": 0.972564722009635,
+    "21": 0.9353527578392831
+  },
+  "checked_proposals": 504,
+  "source_tiles": 2,
+  "lock": "577c86a259081dbe1d0acfe11341d0b9757e5d60bb2091794504aedfa7a87b9a"
+}

@@ -1,0 +1,147 @@
+{
+  "inputs": {
+    "am13": {
+      "file": "am_20250413_040524_cfbf00037.fil",
+      "sha256": "80194139a98bb4fd65c54485dd02a5eb7e0e12ba82642a68f6414206c5a8d747",
+      "cache_sha256": "e0b52ad24889841d8d4f7182ae5a11043dcd97f537d68218466d76d6a9cfefb2",
+      "channels": 116
+    },
+    "am21": {
+      "file": "am_20250421_013409_cfbf00037.fil",
+      "sha256": "c9379a24fd2651ece450b0ac6afb31650c923b96d8a831f69c5968df427853f7",
+      "cache_sha256": "53ff410b49b9945f1aafce041faab73eab9286443598a90c610a75577669669b",
+      "channels": 104
+    },
+    "at13": {
+      "file": "at_20250413_040524_cfbf00044.fil",
+      "sha256": "c90d4e8fdc83840210ddfb35c9b267bbfbeda235a8657cfe6920ea029fca8740",
+      "cache_sha256": "8120feb293684e24f11411f9cad06898567c7ab0cf6f1dd6bec638e172d0b66f",
+      "channels": 116
+    },
+    "at21": {
+      "file": "at_20250421_013409_cfbf00044.fil",
+      "sha256": "c790a7c2de60a1faa9692d5e50d5e1ed098b5ef7ff3d331303bc781f24ad1589",
+      "cache_sha256": "3c7d7108e46b0408029de029e84d312a921530ec8e90570775cbe725f0e98f04",
+      "channels": 104
+    },
+    "ac13": {
+      "file": "ac_20250413_040524_cfbf00027.fil",
+      "sha256": "0ff117768c8e353e23bc7bdc975e95fd769ef7e8e85b8b07ad6e49e40e2df780",
+      "cache_sha256": "84c41b1e580b6e8e4e55a54551484e47c92c37178da1b9806a228ebd00680a24",
+      "channels": 116
+    },
+    "ac21": {
+      "file": "ac_20250421_013409_cfbf00027.fil",
+      "sha256": "5c4a7cc79fbe9580ccb85396bd478f073234004d24979cae2732addd54dc3daa",
+      "cache_sha256": "c35d09ee8adca08ba9c3812af03cd46ab18dee0d65c384b16fcf87682aa73476",
+      "channels": 104
+    },
+    "n21": {
+      "file": "n_20250421_013409_cfbf00012.fil",
+      "sha256": "935ce339e14999c4525cda25575764df1a55cb9115486a932a6f4418d781cde7",
+      "cache_sha256": "4c5f548a6b5095a6dcf108d7fcf538aadf1b75495e036fc6425f1cffaf2b7207",
+      "channels": 104
+    }
+  },
+  "checks": [
+    {
+      "lane": "search",
+      "mode": "34",
+      "dm": 44,
+      "models": 17263,
+      "bins": 1400079,
+      "strata": 183,
+      "dm_frequency_blocks": 7700440,
+      "paired_K1": 3545348,
+      "paired_K183": 7700440,
+      "counts": [
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        3545348
+      ],
+      "core_s": 36.70861542085186
+    },
+    {
+      "lane": "search",
+      "mode": "40",
+      "dm": 44,
+      "models": 17263,
+      "bins": 1400079,
+      "strata": 183,
+      "dm_frequency_blocks": 7700440,
+      "paired_K1": 3545169,
+      "paired_K183": 7700440,
+      "counts": [
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        3545169
+      ],
+      "core_s": 31.361540815327317
+    },
+    {
+      "lane": "harmonic/search",
+      "mode": "34",
+      "dm": 44,
+      "models": 17263,
+      "bins": 1400079,
+      "strata": 183,
+      "dm_frequency_blocks": 7700440,
+      "paired_K1": 3723540,
+      "paired_K183": 7700440,
+      "counts": [
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        3723540
+      ],
+      "core_s": 37.80448706517927
+    },
+    {
+      "lane": "harmonic/search",
+      "mode": "40",
+      "dm": 44,
+      "models": 17263,
+      "bins": 1400079,
+      "strata": 183,
+      "dm_frequency_blocks": 7700440,
+      "paired_K1": 3724561,
+      "paired_K183": 7700440,
+      "counts": [
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        7700440,
+        3724561
+      ],
+      "core_s": 30.52412454225123
+    }
+  ],
+  "blocks": 176,
+  "lock": "577c86a259081dbe1d0acfe11341d0b9757e5d60bb2091794504aedfa7a87b9a",
+  "compiled": {
+    "v3_paths.so": "5ccb9641762e3fbd7e452b5fb12b6534bf27e490de3df342695a0f1c0fe3b980",
+    "v3_fold.so": "e82bceffa7b9bcfd172317ce303f1288890b441870924feebc16cfea5d27270e",
+    "dedisp.so": "67c29bae5dd978d3941c6d7605c6d11e5827c62037c3385b8e9308e7c971da89"
+  }
+}
