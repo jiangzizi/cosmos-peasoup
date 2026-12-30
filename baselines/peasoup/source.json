@@ -1,0 +1,30 @@
+{
+  "origin": "https://github.com/ewanbarr/peasoup",
+  "commit": "e37cd9e32c56cd590cfcdf36d126164c393d906c",
+  "tree": "420d700c9dbd8aede5a25ee5f7bc7432e4ab78e2",
+  "scope": [
+    "LICENSE",
+    "Makefile",
+    "Makefile.inc",
+    "src/pipeline_multi.cu",
+    "src/kernels.cu",
+    "src/utils.cpp",
+    "include/"
+  ],
+  "runtime_sha256": {
+    "peasoup": "be177ad8d434fbf72ded721bc9a70d0afe02e471bab7dd3a1336bcb1fb7fc3db",
+    "libdedisp": "f72bbdddab03e28607e25240af69ec7e56c7b40df6b11cb1bbe69c41e078492e"
+  },
+  "matched_sources": {
+    "src/pipeline_multi.cu": "fd5c57caa6a2d85a6adcc53977a6c97c2a53ce48778a9cf18887bc24bc7ad8a8",
+    "src/kernels.cu": "dcdf35adc1f4e637c734b54b0ba581021813266303cf82c0773849e540c13f45",
+    "include/transforms/peakfinder.hpp": "497cb09df99f27123b234449c31677d881b45a078a489012b5a1167040bac1d3"
+  },
+  "dependency": {
+    "path": "deps/dedisp",
+    "origin": "https://github.com/vishnubk/dedisp",
+    "commit": "25737499ba765dd2f48cd78c7ecf7301b440ee45",
+    "tree": "12dafa972c2f1f03c6756c414b09f1f47b268e10",
+    "scope": "Core headers, sources, makefiles and symbol version file. Local built library matched the recorded runtime hash."
+  }
+}

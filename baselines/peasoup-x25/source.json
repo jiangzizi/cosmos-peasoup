@@ -1,0 +1,25 @@
+{
+  "label": "Peasoup-X-25",
+  "archive": "Peasoup-Lumen-2.zip",
+  "path": "ref/x25",
+  "duplicate": "px160/Peasoup-X-25",
+  "commit": null,
+  "runtime_sha256": {
+    "peasoup": "4059384f038a874e23a64badfb3478f218c94b937b827435d59950481704b10e",
+    "libdedisp": "9b260c80a184f2688282322c71ad495e6b4d020eb40e4d550f57289e335accc2"
+  },
+  "scope": [
+    "src/",
+    "include/",
+    "deps/stream/",
+    "tests/ (sources only)",
+    "LICENSE",
+    "build*.sh (removed host config)"
+  ],
+  "archive_build_scripts": {
+    "build_codec.sh": "ee5c23f10ecc4f555709ba393edcd64e010cbc46896a2675e2902dddb342d828",
+    "build.sh": "f5b05c90b39e108890bb68cb2ab4336cbfd98c339aa457bf4b9d15a7fbb8923d",
+    "build_pack.sh": "e20898547af75e3388e693d355ef4988a76e78fd39a2ab3735fb7823f7a60990",
+    "build_cross.sh": "c98f8e46ebb06ca5503b230c46203c6995639180d3ae1035d9eb84803fc74ef2"
+  }
+}

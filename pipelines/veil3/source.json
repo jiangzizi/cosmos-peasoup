@@ -1,0 +1,16 @@
+{
+  "archive": "Lumen-Orbit-Veil-3.zip",
+  "frozen_sha256": "577c86a259081dbe1d0acfe11341d0b9757e5d60bb2091794504aedfa7a87b9a",
+  "locked_files": 25,
+  "adapted_for_local_paths": {
+    "src/common.py": "a1013ce66eb023891627bd331e4fc1afa1abea2d5918a6d14c0bb49632207143",
+    "bench/env.sh": "d087d346a4b41e20ed1665f538b5dbf50dbbd95027fb08e82ef1f1f899d53352"
+  },
+  "audit_extra": {
+    "channels_test_13.npz": "8034abb383ec92628516e9f37d1d6f60a30b296d5423df4da8312c0580127db5",
+    "channels_test_21.npz": "539c30a3e2ec9cfbd2e3fa3908c5cbd273eb4d08b90b75590d8452422b8aa0a9",
+    "channels_train_13.npz": "214fb15e14f7b82705e38b59b6ac05e19aa3bc3d657a4c6d15806e402497b966",
+    "channels_train_21.npz": "66ba599ccd8b24a1e93c6335e9b6998194d6594f00b1bab0f383ab313e6bbc50",
+    "randomization.npz": "04f257b84b01e167b933ceabda9bd73d743a525a6076eec82d56d38a81e5ada1"
+  }
+}

@@ -1,0 +1,2 @@
+# Offline review, Python 3.11 or newer
+numpy>=2.0,<3

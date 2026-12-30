@@ -1,0 +1,4 @@
+# Preserve byte-exact evidence, including CSV CRLF and upstream source hashes.
+* -text
+*.npz binary
+*.png binary

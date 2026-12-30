@@ -1,0 +1,21 @@
+{
+  "archive": "Peasoup-Lumen-2.zip",
+  "runtime_sha256": {
+    "lumen2": "ce1c0977beb0a622814c2aae18c0df5a63e3557fbb63e429db403e375ec22154",
+    "libdedisp": "9b260c80a184f2688282322c71ad495e6b4d020eb40e4d550f57289e335accc2"
+  },
+  "LM_CONFIG": 6,
+  "legacy_detector": "Lumen-1",
+  "generated_sha256": {
+    "ref/work/fft25.cu": "06fce18e2c6cc4fcb89f8d08cb8225ead1be19050788a3f49dce96a5044b752a",
+    "ref/work/pipeline_multi.cu": "496f08b40f2af88fef2573794d14c88c36257f187f67131effb3154c04ebad08",
+    "ref/work/output_lumen.hpp": "aae0d86bfd44b9e30ae93aa0c96c3e8026a8582c7d0400608d2ae89ab5956c88",
+    "build/main.cu": "3e10dfb601970411a942db046625b3880710494b531f92ab69297997f4664d9e",
+    "build/fast.cu": "ac27d64c682bf2907a3a3cc7a3446b73adfeb387e80ad2b819c8d858d95d6e05",
+    "build/fast_distiller.hpp": "544d49bf8c96644fdb0bf377dcff960088e2afb69932d7e8ebe0cee68cff6f40"
+  },
+  "archive_build_scripts": {
+    "build.sh": "31c11aa20ca207ffb0ac3df6a95bb2285e7be0691ff6c6e512e1c0d4223292ed",
+    "ref/build.sh": "f27bc3622345cdee019f7fa5fc72dcd5b12a075f93f6960ff318b30229dee1b3"
+  }
+}
